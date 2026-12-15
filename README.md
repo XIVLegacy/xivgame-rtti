@@ -8,9 +8,10 @@ FINAL FANTASY is a trademark of Square Enix Holdings Co., Ltd.
 
 **Live site:** <https://xivlegacy.github.io/xivgame-rtti/>
 
-**No game data ships with this repository or the live site.** There is no executable and no data
-extracted from one. You supply your own copy of the executable, which is parsed in your browser and
-not uploaded.
+The site opens with the class hierarchy of the 1.23b client already loaded, from
+`public/data/rtti.json`. That file holds type names, inheritance, template arguments and virtual
+function addresses read from the executable. The executable itself is not included. **Open file**
+reads another executable or JSON export in your browser, and nothing is uploaded.
 
 ## What it shows
 
@@ -31,13 +32,10 @@ Requires Node.js 22.18 or newer.
 
 ```
 npm install
-npm run extract -- path/to/ffxivgame.exe
 npm run dev
 ```
 
-`npm run dev` prints the local address. Without extracted data the site shows a drop zone instead:
-drop the executable, or a JSON export, onto the page. It is parsed in your browser and nothing is
-uploaded. Add `?fixture` to the address for a small synthetic example.
+`npm run dev` prints the local address. Add `?fixture` to it for a small synthetic example.
 
 ## Regenerating data
 
@@ -45,8 +43,8 @@ uploaded. Add `?fixture` to the address for a small synthetic example.
 npm run extract -- path/to/ffxivgame.exe [output.json]
 ```
 
-The default output is `public/data/rtti.json`, which is gitignored. The data format is
-described in `src/core/model.ts`.
+The default output replaces the bundled `public/data/rtti.json`. The data format is described in
+`src/core/model.ts`. Without that file the site shows a drop zone for an executable or a JSON export.
 
 ## Building a static site
 
@@ -58,9 +56,6 @@ npm run preview
 The site is exported to `out/` and needs no server code. To host it under a sub-path, set
 `NEXT_PUBLIC_BASE_PATH` (for example `/rtti`) for both commands. Loading an executable in the browser
 needs HTTPS or `localhost`.
-
-**Before publishing `out/`:** the build copies `public/` into it, including `public/data/rtti.json`
-if you generated one. Delete `out/data/` if you do not intend to distribute data derived from the game.
 
 ## How the recovery works
 
@@ -113,7 +108,7 @@ npm test
 - `src/core/`: PE reader, RTTI scanner, demangler and model. Runs in Node and in the browser.
 - `src/app/`: the Next.js App Router site, with layout by elkjs and pan and zoom by d3.
 - `scripts/`: the extractor, the static preview server and a demangler cross-check.
-- `tests/`: tests on synthetic, hand-written inputs only.
+- `tests/`: tests on synthetic, hand-written inputs, plus a check of the bundled dataset.
 
 `node scripts/check-demangler.ts names.txt undname.txt` compares the demangler with the output of
 `llvm-undname` over a list of names that you provide.
@@ -126,8 +121,8 @@ requests run the checks and the build without publishing. The workflow is
 
 ## License
 
-MIT, see `LICENSE`. The license covers this source code only, not the game or anything derived
-from it.
+MIT, see `LICENSE`. The license covers this source code only. It does not cover the game, or
+`public/data/rtti.json`, which is derived from it.
 
 The built site bundles third-party libraries, including elkjs (EPL-2.0 or GPL-3.0-or-later). Their
 licenses are in [`public/THIRD-PARTY-NOTICES.txt`](public/THIRD-PARTY-NOTICES.txt), which is served
