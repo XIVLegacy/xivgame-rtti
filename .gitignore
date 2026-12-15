@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+# Derived from the game binary: generate locally, never commit
+public/data/
+rtti.json
+*.rtti.json
+*.exe
+*.log
+.DS_Store
