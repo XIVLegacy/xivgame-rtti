@@ -6,11 +6,9 @@ interface Props {
   error: string | null
   busy: boolean
   onFile: (file: File) => void
-  /** Set when there is a loaded model to go back to */
-  onCancel?: () => void
 }
 
-export function Loader({ status, error, busy, onFile, onCancel }: Props) {
+export function Loader({ status, error, busy, onFile }: Props) {
   const [over, setOver] = useState(false)
   return (
     <main className="loader">
@@ -45,13 +43,6 @@ export function Loader({ status, error, busy, onFile, onCancel }: Props) {
       {error && (
         <p className="error" role="alert">
           {error}
-        </p>
-      )}
-      {onCancel && (
-        <p>
-          <button type="button" onClick={onCancel}>
-            Cancel and keep the current data
-          </button>
         </p>
       )}
       <p className="dim">The file is parsed in your browser. Nothing is uploaded.</p>
