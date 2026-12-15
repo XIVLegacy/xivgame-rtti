@@ -10,8 +10,7 @@ FINAL FANTASY is a trademark of Square Enix Holdings Co., Ltd.
 
 The site opens with the class hierarchy of the 1.23b client already loaded, from
 `public/data/rtti.json`. That file holds type names, inheritance, template arguments and virtual
-function addresses read from the executable. The executable itself is not included. **Open file**
-reads another executable or JSON export in your browser, and nothing is uploaded.
+function addresses read from the executable. The executable itself is not included.
 
 ## What it shows
 

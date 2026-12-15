@@ -82,8 +82,6 @@ export function App() {
   const [status, setStatus] = useState('Starting')
   const [error, setError] = useState<string | null>(null)
   const [menu, setMenu] = useState(false)
-  // The file chooser over a loaded model, which is kept until another one loads
-  const [picking, setPicking] = useState(false)
   const [hidden, setHidden] = useState<Record<Side, boolean>>({ left: false, right: false })
   const worker = useRef<Worker | null>(null)
   const hash = useSyncExternalStore(subscribe, () => location.hash, () => '')
@@ -105,7 +103,6 @@ export function App() {
       if (data.type === 'stage') return setStatus(data.stage)
       if (data.type === 'done') {
         setModel(data.model)
-        setPicking(false)
         // Keys from the previous file mean nothing in the new one
         if (request.file) location.hash = '#/'
       }
@@ -122,13 +119,6 @@ export function App() {
     } else load({ file: null, url: new URL(`${BASE}/data/rtti.json`, location.href).href })
     return () => worker.current?.terminate()
   }, [])
-
-  const closePicker = (): void => {
-    worker.current?.terminate()
-    setBusy(false)
-    setError(null)
-    setPicking(false)
-  }
 
   // Read after mount so the prerendered markup still matches
   useEffect(() => {
@@ -149,20 +139,13 @@ export function App() {
     }
   }
 
-  // Back and Forward leave the chooser, abandoning any load it started
-  useEffect(() => {
-    if (picking) closePicker()
-  }, [hash])
-
   useEffect(() => {
     setMenu(false)
     const name = index && route.view === 'type' ? index.model.types[index.byKey.get(route.key) ?? -1]?.shortName : null
     document.title = name ? `${name.slice(0, 60)} - RTTI diagrams` : 'RTTI class diagrams'
   }, [index, route.view, route.key])
 
-  if (!index || picking) {
-    return <Loader status={status} error={error} busy={busy} onFile={(file) => load({ file, url: null })} onCancel={index ? closePicker : undefined} />
-  }
+  if (!index) return <Loader status={status} error={error} busy={busy} onFile={(file) => load({ file, url: null })} />
 
   return (
     <div className={['app', menu && 'menu-open', hidden.left && 'no-left', hidden.right && 'no-right'].filter(Boolean).join(' ')}>
@@ -181,12 +164,6 @@ export function App() {
           <span>ffxivgame.exe </span>RTTI
         </a>
         <SearchBox index={index} />
-        <button type="button" onClick={() => {
-          setError(null)
-          setPicking(true)
-        }}>
-          Open file
-        </button>
         <button type="button" onClick={toggleTheme}>
           Theme
         </button>
